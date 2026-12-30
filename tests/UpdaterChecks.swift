@@ -78,7 +78,19 @@ import Foundation
     throw CheckFailure.failed("tampered archive MUST fail Ed25519 check")
   } catch is Notice {}
 
-  // 3. Tar path-traversal / escaping symlink defense.
+  // 3. Tar path-traversal / escaping symlink defense (+ allow safe intra-bundle symlinks).
+  try UpdateInstall.validateSymlink(
+    entryPath: "Jarvis.app/Contents/Frameworks/Foo.framework/Current",
+    target: "Versions/A",
+    appName: "Jarvis.app")
+  do {
+    try UpdateInstall.validateSymlink(
+      entryPath: "Jarvis.app/Contents/escape",
+      target: "../../Jarvis.app/Contents/Info.plist",
+      appName: "Jarvis.app")
+    throw CheckFailure.failed("stepping out and back into appName MUST still be rejected")
+  } catch is Notice {}
+
   let evilDir = tmp.appendingPathComponent("evil", isDirectory: true)
   let evilApp = evilDir.appendingPathComponent("Jarvis.app/Contents", isDirectory: true)
   try FileManager.default.createDirectory(at: evilApp, withIntermediateDirectories: true)

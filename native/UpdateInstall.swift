@@ -102,28 +102,74 @@ enum UpdateInstall {
       throw Notice("更新包必须且只能包含一个 .app 包")
     }
 
-    // Also inspect verbose listing to catch symlinks escaping the bundle.
-    let verbose = try runTool("/usr/bin/tar", ["-tvzf", archiveURL.path])
-    for line in verbose.split(whereSeparator: \.isNewline) {
-      let str = String(line)
-      if str.hasPrefix("l"), let arrowRange = str.range(of: " -> ") {
+    // Also inspect verbose listing (combining stderr for BSD/GNU tar portability) to catch
+    // escaping symlinks, hardlinks, or special device nodes. Always fail closed.
+    let verbose = try runTool("/usr/bin/tar", ["-tvzf", archiveURL.path], combineStderr: true)
+    let verboseLines = verbose.split(whereSeparator: \.isNewline).map(String.init).filter { !$0.isEmpty }
+    guard !verboseLines.isEmpty else {
+      throw Notice("无法读取更新包详细清单，已拒绝安装")
+    }
+
+    for str in verboseLines {
+      guard let mode = str.first else { continue }
+      // Only regular files, directories, and verified symlinks are allowed in an app archive.
+      if mode == "h" || str.contains(" link to ") {
+        throw Notice("更新包包含硬链接，已拒绝安装")
+      }
+      if mode == "l" {
+        guard let arrowRange = str.range(of: " -> ") else {
+          throw Notice("更新包包含无法解析的符号链接，已拒绝安装")
+        }
         let target = String(str[arrowRange.upperBound...]).trimmingCharacters(in: .whitespaces)
-        if target.hasPrefix("/") {
-          throw Notice("更新包包含绝对路径符号链接，已拒绝安装")
-        }
-        // Check that link target stays inside bundle by ensuring relative depth never goes negative.
         let beforeArrow = String(str[..<arrowRange.lowerBound])
-        if let entryPath = beforeArrow.split(separator: " ").last.map(String.init) {
-          let normalized = entryPath.hasPrefix("./") ? String(entryPath.dropFirst(2)) : entryPath
-          let linkDir = URL(fileURLWithPath: "/" + normalized).deletingLastPathComponent()
-          let resolved = URL(fileURLWithPath: target, relativeTo: linkDir).standardized.path
-          if !resolved.hasPrefix("/" + appName + "/") && resolved != "/" + appName {
-            throw Notice("更新包包含越界符号链接，已拒绝安装")
-          }
+        guard let entryPath = beforeArrow.split(separator: " ").last.map(String.init),
+          !entryPath.isEmpty
+        else {
+          throw Notice("更新包包含无法解析的符号链接路径，已拒绝安装")
         }
+        try validateSymlink(entryPath: entryPath, target: target, appName: appName)
+      } else if mode != "-" && mode != "d" {
+        throw Notice("更新包包含不支持的文件类型，已拒绝安装")
       }
     }
     return appName
+  }
+
+  /// Deterministically verifies a tar symlink target stays strictly inside `appName`
+  /// without relying on platform-specific `Foundation.URL.standardized` behavior.
+  static func validateSymlink(entryPath: String, target: String, appName: String) throws {
+    guard !target.isEmpty else {
+      throw Notice("更新包包含空符号链接，已拒绝安装")
+    }
+    if target.hasPrefix("/") {
+      throw Notice("更新包包含绝对路径符号链接，已拒绝安装")
+    }
+    var normalized = entryPath
+    while normalized.hasPrefix("./") { normalized = String(normalized.dropFirst(2)) }
+    var stack = normalized.split(separator: "/").map(String.init)
+    guard !stack.isEmpty else {
+      throw Notice("更新包符号链接路径无效，已拒绝安装")
+    }
+    // Start from the directory containing the symlink.
+    stack.removeLast()
+    guard stack.first == appName else {
+      throw Notice("更新包符号链接位于应用包之外，已拒绝安装")
+    }
+    for part in target.split(separator: "/").map(String.init) {
+      if part.isEmpty || part == "." { continue }
+      if part == ".." {
+        if stack.count <= 1 {
+          // Stepping above `appName/` escapes the bundle root!
+          throw Notice("更新包包含越界符号链接，已拒绝安装")
+        }
+        stack.removeLast()
+      } else {
+        stack.append(part)
+      }
+    }
+    guard stack.first == appName else {
+      throw Notice("更新包包含越界符号链接，已拒绝安装")
+    }
   }
 
   // MARK: - Extract, Inspect Bundle & Verify Code Signature
@@ -145,6 +191,24 @@ enum UpdateInstall {
     var isDir: ObjCBool = false
     guard fs.fileExists(atPath: stagedApp.path, isDirectory: &isDir), isDir.boolValue else {
       throw Notice("解压后未找到应用包")
+    }
+
+    // Defense-in-depth: walk the extracted bundle and verify every symlink resolves inside stagedApp.
+    let canonicalRoot = stagedApp.resolvingSymlinksInPath().path
+    if let enumerator = fs.enumerator(
+      at: stagedApp, includingPropertiesForKeys: [.isSymbolicLinkKey], options: [])
+    {
+      for case let itemURL as URL in enumerator {
+        if (try? itemURL.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true {
+          let target = try fs.destinationOfSymbolicLink(atPath: itemURL.path)
+          let relEntry = itemURL.path.replacingOccurrences(of: stagingDir.path + "/", with: "")
+          try validateSymlink(entryPath: relEntry, target: target, appName: appName)
+          let resolved = itemURL.resolvingSymlinksInPath().path
+          if resolved != canonicalRoot && !resolved.hasPrefix(canonicalRoot + "/") {
+            throw Notice("更新包解压后包含越界符号链接，已拒绝安装")
+          }
+        }
+      }
     }
 
     let plistURL = stagedApp.appendingPathComponent("Contents/Info.plist")
