@@ -1,0 +1,29 @@
+{
+  "name": "jarvis",
+  "private": true,
+  "version": "0.1.0",
+  "license": "LicenseRef-MITNC-1.0",
+  "type": "module",
+  "description": "A native macOS menu-bar personal voice and desktop assistant.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "node --import tsx scripts/build.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:native": "bash scripts/test-native.sh",
+    "test:all": "npm run check && npm test && npm run test:native",
+    "app": "bash scripts/app.sh",
+    "release": "bash scripts/release.sh"
+  },
+  "dependencies": {
+    "marked": "18.4.4",
+    "preact": "10.29.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@webgpu/types": "0.1.74",
+    "esbuild": "0.28.2",
+    "prettier": "^3.10.3",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  }
+}

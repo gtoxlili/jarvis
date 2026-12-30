@@ -1,0 +1,17 @@
+.build/
+node_modules/
+release/
+.DS_Store
+*.dmg
+*.tar.gz
+*.sig
+*.p12
+*.pem
+*.key
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

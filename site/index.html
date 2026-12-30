@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis · Mac 菜单栏里的私人贾维斯</title>
+  <meta name="description" content="按 ⌃⌥V，直接开口让 Jarvis 打开浏览器、翻网页、整理桌面。窗口收进菜单栏后，通话还在继续。支持 Apple Silicon 和 macOS 26+。">
+  <link rel="canonical" href="https://jarvis.gtio.work/">
+  <link rel="alternate" hreflang="zh-CN" href="https://jarvis.gtio.work/">
+  <link rel="alternate" hreflang="en" href="https://jarvis.gtio.work/?lang=en">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/jarvis.png">
+  <link rel="apple-touch-icon" href="assets/jarvis.png">
+  <meta name="theme-color" content="#edf6ff">
+  <meta property="og:title" content="Jarvis · Mac 菜单栏里的私人贾维斯">
+  <meta property="og:description" content="告诉 Jarvis 想看哪一页、哪些文件要整理。收起窗口，接着聊。">
+  <meta property="og:site_name" content="Jarvis">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jarvis.gtio.work/">
+  <meta property="og:image" content="https://jarvis.gtio.work/assets/hero-showcase.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="Jarvis 按语音指令打开湖边徒步路线">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jarvis · Your personal assistant in the menu bar">
+  <meta name="twitter:description" content="Talk to Jarvis to browse the web, open apps and organize files on your Mac.">
+  <meta name="twitter:image" content="https://jarvis.gtio.work/assets/hero-showcase.jpg">
+  <meta name="twitter:image:alt" content="Jarvis opens a lakeside trail in Chrome during a voice call">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="owl" viewBox="0 0 26 24">
+      <g transform="translate(13 13) rotate(-5.5)">
+        <path d="M-9 0C-8.92-4.64-5.02-7.45 0-7.45S8.92-4.64 9 0L10.56 2.25 8.64 2 9.78 4.62 7.47 4.02C4.5 8.58-4.5 8.58-7.47 4.02L-9.78 4.62-8.64 2-10.56 2.25Z"/>
+        <circle cx="-4" cy="-.24" r="3.13"/><circle cx="4" cy="-.24" r="3.13"/>
+        <path d="M-3.84-.36h.01M3.84-.36h.01" stroke-width="2.85"/>
+        <path d="M0 5.4C-1 4-2.15 2.37 0 2.37S1 4 0 5.4Z" fill="currentColor" stroke="none"/>
+      </g>
+      <path d="M2.38 18.25C-2 24 7 24 16.7 21.93S27.2 13.75 23.55 11.91" stroke-width="1"/>
+      <circle cx="19.6" cy="21.07" r="1.45" fill="#e49f47" stroke="none"/>
+      <path d="M13 .25Q13.48 2.34 15.6 2.7Q13.4 3.1 13 5.3Q12.54 3.1 10.4 2.7Q12.45 2.3 13 .25" fill="#1675cc" stroke="none"/>
+    </symbol>
+    <symbol id="apple" viewBox="0 0 24 28">
+      <path fill="currentColor" stroke="none" d="M19.6 14.76c.03 4.05 3.54 5.41 3.58 5.42-.03.1-.57 1.94-1.86 3.83-1.11 1.64-2.26 3.25-4.08 3.28-1.79.04-2.36-1.06-4.41-1.06s-2.68 1.03-4.38 1.1c-1.75.06-3.1-1.75-4.22-3.36C1.94 20.65.1 14.55 2.46 10.46c1.17-2.03 3.24-3.32 5.51-3.36 1.73-.03 3.36 1.17 4.41 1.17 1.06 0 3.03-1.45 5.11-1.24.87.03 3.32.35 4.89 2.65-.13.08-2.81 1.64-2.78 5.08M16.3 4.92c.92-1.12 1.55-2.69 1.38-4.26-1.34.06-2.97.91-3.93 2.01-.87.99-1.62 2.58-1.42 4.1 1.5.12 3.03-.76 3.97-1.85"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .4a11.9 11.9 0 0 0-3.76 23.19c.6.11.81-.25.81-.57v-2.23c-3.31.72-4.01-1.41-4.01-1.41-.54-1.38-1.32-1.75-1.32-1.75-1.08-.74.08-.73.08-.73 1.2.08 1.83 1.22 1.83 1.22 1.06 1.82 2.79 1.29 3.47.99.1-.77.41-1.29.76-1.59-2.65-.3-5.43-1.32-5.43-5.88 0-1.3.46-2.36 1.22-3.2-.12-.3-.53-1.51.12-3.15 0 0 1-.32 3.27 1.22a11.5 11.5 0 0 1 5.96 0c2.27-1.54 3.27-1.22 3.27-1.22.65 1.64.24 2.85.12 3.15.76.84 1.22 1.9 1.22 3.2 0 4.57-2.78 5.57-5.43 5.87.43.37.81 1.09.81 2.21v3.3c0 .32.21.69.82.57A11.9 11.9 0 0 0 12 .4Z"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l14-9z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.4"/></symbol>
+    <symbol id="enlarge" viewBox="0 0 24 24"><path d="M3 9V4h6M21 15v5h-6M3 15v5h6M21 9V4h-6"/></symbol>
+    <symbol id="cc" viewBox="0 0 24 24"><rect x="1.5" y="4.3" width="21" height="15.4" rx="3.6"/><path d="M10 10a2.7 3.1 0 1 0 0 4m8-4a2.7 3.1 0 1 0 0 4"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m-6 0 6-6"/></symbol>
+    <symbol id="audible" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="browse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2 6-6 2 2-6Z"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 11v2m3.3-5v8m3.3-12v16M12 8v8m3.4-10v12m3.3-9v6M22 11v2"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 1.6C15 3.4 17 4 20 4.6v5.9q0 7.5-8 11.6Q4 18 4 10.5V4.6q5-.9 8-3Z"/><path d="m8 12 2.5 2.5 5-5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v9a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 6"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7v-2q0-1 1-1h5l3 3h8q1 0 1 1v11q0 1-1 1H4q-1 0-1-1ZM3 10h18"/></symbol>
+  </svg>
+
+  <header id="header">
+    <div class="wrap navigation">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#owl"/></svg>Jarvis</a>
+      <nav id="links">
+        <a href="#voice"><span lang="zh">同频语音</span><span lang="en">Live voice</span></a>
+        <a href="#workflow"><span lang="zh">日常协作</span><span lang="en">Everyday tasks</span></a>
+        <a href="#models"><span lang="zh">初次设置</span><span lang="en">Setup</span></a>
+        <a href="#source"><span lang="zh">开源</span><span lang="en">Source</span></a>
+        <a class="mobile-git" href="https://github.com/gtoxlili/jarvis">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </nav>
+      <div class="actions">
+        <div class="languages">
+          <button type="button" id="zh" aria-label="中文" aria-pressed="true">中</button><span>/</span>
+          <button type="button" id="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
+        <a class="git" href="https://github.com/gtoxlili/jarvis" aria-label="GitHub"><svg aria-hidden="true"><use href="#github"/></svg></a>
+        <a class="button small" href="https://github.com/gtoxlili/jarvis/releases/latest">
+          <svg aria-hidden="true"><use href="#down"/></svg><span lang="zh">下载</span><span lang="en">Download</span>
+        </a>
+        <button id="menu" aria-controls="links" aria-expanded="false" aria-label="导航菜单" data-en="Navigation menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="demo" class="hero">
+      <div class="wrap intro">
+        <div class="pitch">
+          <img class="app-icon" src="assets/jarvis.png" width="128" height="128" alt="Jarvis">
+          <h1 lang="zh">Mac 菜单栏里的<br><em>私人贾维斯</em></h1>
+          <h1 lang="en">Your own Jarvis<br><em>in the menu bar</em></h1>
+          <p lang="zh">按 <kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd>，直接开口。让 Jarvis 打开浏览器、往下翻一页，再顺手把桌面截图按日期收好。</p>
+          <p lang="en">Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>V</kbd> and speak. Ask Jarvis to open a browser, scroll down a page and sort the screenshots on your Mac by date.</p>
+          <div class="downloads">
+            <a class="button" href="https://github.com/gtoxlili/jarvis/releases/latest">
+              <svg aria-hidden="true"><use href="#apple"/></svg>
+              <span lang="zh">下载 macOS 版</span><span lang="en">Download for Mac</span>
+            </a>
+            <a class="button secondary" href="https://github.com/gtoxlili/jarvis">
+              <svg aria-hidden="true"><use href="#github"/></svg>
+              <span lang="zh">查看源码</span><span lang="en">View source</span>
+              <svg class="external" aria-hidden="true"><use href="#out"/></svg>
+            </a>
+          </div>
+          <div class="compatibility">Apple Silicon <i>·</i> macOS 26+ <i>·</i> DMG</div>
+          <div class="trust">
+            <svg aria-hidden="true"><use href="#shield"/></svg>
+            <span lang="zh">Developer ID 签名与 Apple 公证，支持应用内自动更新</span>
+            <span lang="en">Developer ID signed, notarized by Apple, with in-app updates</span>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="player">
+            <div class="screen">
+              <video id="film" width="1728" height="1080" muted loop playsinline autoplay preload="metadata" controls
+                poster="assets/jarvis-demo-poster.jpg" aria-label="开口让 Jarvis 浏览网页、整理桌面" data-en="Ask Jarvis to browse and sort your desktop" src="assets/jarvis-demo.mp4">
+                <track kind="captions" srclang="zh-CN" label="中文" src="zh.vtt">
+                <track kind="captions" srclang="en" label="English" src="en.vtt">
+              </video>
+              <div class="subtitles" hidden></div>
+              <div class="controls" hidden>
+                <button id="toggle" aria-label="暂停" data-en="Pause"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+                <button id="sound" aria-label="听对白" data-en="Unmute"><svg aria-hidden="true"><use href="#silent"/></svg><span lang="zh">听对白</span><span lang="en">Unmute</span></button>
+                <input id="scrub" type="range" min="0" max="29.8" value="0" step="0.01" aria-label="播放进度" data-en="Playback position">
+                <time id="clock">0:00 / 0:30</time>
+                <button id="captions" aria-pressed="false" aria-label="字幕" data-en="Captions"><svg aria-hidden="true"><use href="#cc"/></svg></button>
+                <button id="expand" aria-label="放大演示" data-en="Expand demo"><svg aria-hidden="true"><use href="#enlarge"/></svg></button>
+              </div>
+              <a class="fallback" href="assets/jarvis-demo.mp4" hidden>
+                <img src="assets/voice-resonance.webp" alt="">
+                <span lang="zh">下载演示视频</span><span lang="en">Download demo</span>
+              </a>
+            </div>
+          </div>
+          <div class="chapters" role="group" aria-label="演示章节" data-en="Demo chapters" hidden>
+            <button data-start="0" aria-current="true"><svg aria-hidden="true"><use href="#pulse"/></svg><span lang="zh">唤起同频</span><span lang="en">Start a call</span></button>
+            <button data-start="5.2"><svg aria-hidden="true"><use href="#browse"/></svg><span lang="zh">语音翻页</span><span lang="en">Browse by voice</span></button>
+            <button data-start="16.8"><svg aria-hidden="true"><use href="#folder"/></svg><span lang="zh">整理截图</span><span lang="en">Sort files</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="voice" class="wrap section split workflow">
+      <div class="talk">
+        <div class="eyebrow"><svg aria-hidden="true"><use href="#pulse"/></svg><span lang="zh">同频 · 实时语音</span><span lang="en">Live voice</span></div>
+        <h2 lang="zh">“哎，等下。<br>就湖边这个。”</h2>
+        <h2 lang="en">“Wait. That one<br>by the lake.”</h2>
+        <p lang="zh">让 Jarvis 往下翻翻你存的徒步路线。看到喜欢的，随时打断它，让它点进去看看走一圈要多久。</p>
+        <p lang="en">Ask Jarvis to open your saved hikes and scroll down. Spot a trail you like? Cut in and ask how long it takes to walk the loop.</p>
+        <p lang="zh">收起窗口，菜单栏里还跳着一小段紫色声纹。通话没挂，你可以接着说。</p>
+        <p lang="en">Tuck the panel away. The little purple waveform in the menu bar tells you the call is still live.</p>
+        <a class="replay" href="#demo" data-seek="7.3"><svg aria-hidden="true"><use href="#play"/></svg><span lang="zh">看 Jarvis 翻页</span><span lang="en">Watch Jarvis scroll</span><time>0:07</time></a>
+      </div>
+      <button class="photo" type="button" aria-label="放大查看同频通话和浏览器" data-en="Enlarge the live call and browser">
+        <img loading="lazy" src="assets/voice-resonance.webp" width="2304" height="1440" alt="Jarvis 在 Chrome 里打开湖畔小环线，同频字幕显示路线用时" data-en="Jarvis opens the lakeside trail in Chrome and reads out the walking time">
+        <svg aria-hidden="true"><use href="#enlarge"/></svg>
+      </button>
+    </section>
+
+    <section id="workflow" class="night">
+      <div class="wrap section split live">
+        <div class="talk">
+          <div class="eyebrow"><svg aria-hidden="true"><use href="#layers"/></svg><span lang="zh">随时插话，也能打字</span><span lang="en">Speak or type</span></div>
+          <h2 lang="zh">“对了，顺手把<br>桌面截图收一下。”</h2>
+          <h2 lang="en">“While you’re at it,<br>sort my screenshots.”</h2>
+          <p lang="zh">路线还开着，另一件事也能随口交代。Jarvis 在后台整理截图，收好再告诉你放在哪儿。中间想改主意，补一句“其他文件别动”就行。</p>
+          <p lang="en">Leave the trail open and give Jarvis another job. It sorts your screenshots in the background and tells you where they went. You can add “Leave the other files alone” as it works.</p>
+          <p lang="zh">不方便说话，就按 <kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd> 打字。展开「处理过程」，能看见哪些文件被移动了。</p>
+          <p lang="en">Somewhere quiet? Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>J</kbd> to type. Expand the activity trail to see which files moved.</p>
+          <a class="replay" href="#demo" data-seek="16.8"><svg aria-hidden="true"><use href="#play"/></svg><span lang="zh">看 Jarvis 整理桌面</span><span lang="en">Watch Jarvis tidy up</span><time>0:17</time></a>
+        </div>
+        <button class="photo" type="button" aria-label="放大查看文字对话与访达" data-en="Enlarge the conversation and Finder">
+          <img loading="lazy" src="assets/chat-activity.webp" width="2304" height="1440" alt="文字交办截图整理，访达里按日期展开两个文件夹，各有三张截图" data-en="A request in chat and the result in Finder, with three screenshots in each dated folder">
+          <svg aria-hidden="true"><use href="#enlarge"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="models" class="wrap section models">
+      <div class="center">
+        <div class="eyebrow"><svg aria-hidden="true"><use href="#owl"/></svg><span lang="zh">初次设置</span><span lang="en">Getting started</span></div>
+        <h2 lang="zh">接好语音和 Agent，就能开口。</h2>
+        <h2 lang="en">Connect voice and an agent.</h2>
+        <p lang="zh">选一个实时语音服务，再选 Mac 上已登录的 Agent。比如让 Qwen3.8 Omni 和你聊，让 Codex 通过已接入的浏览器工具翻页。</p>
+        <p lang="en">Choose a live voice service and sign in to an agent on your Mac. For example, talk to Qwen3.8 Omni while Codex uses your connected browser tools to turn the page.</p>
+      </div>
+      <button class="photo" type="button" aria-label="放大查看 Jarvis 设置" data-en="Enlarge Jarvis settings">
+        <img loading="lazy" src="assets/settings-providers.webp" width="2700" height="1488" alt="语音、Agent、节奏、通用四个标签页。实时语音必填，强烈推荐接入 Jev" data-en="Voice, Agent, Pacing and General settings. Voice is required and Jev is strongly recommended">
+        <svg aria-hidden="true"><use href="#enlarge"/></svg>
+      </button>
+      <div class="setup">
+        <details>
+          <summary>
+            <strong><span lang="zh">同频语音</span><span lang="en">Live voice</span><small lang="zh">必填</small><small lang="en">Required</small></strong>
+            <span lang="zh">填入语音服务的 API Key，按 ⌃⌥V 开始通话。</span>
+            <span lang="en">Enter your voice API key. Press ⌃⌥V to start a call.</span>
+          </summary>
+          <div class="support">
+            <p lang="zh">可以直连 GPT Live 1.2、OpenAI Realtime、百炼 Qwen3.8 Omni 或 Google Gemini Live，也能用 OpenRouter 接入 Qwen、GPT、Gemini、Grok Voice 和 Muse。支持自定义兼容端点。</p>
+            <p lang="en">Connect directly to GPT Live 1.2, OpenAI Realtime, Qwen3.8 Omni on DashScope or Google Gemini Live. OpenRouter also offers Qwen, GPT, Gemini, Grok Voice and Muse. Compatible custom endpoints work too.</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <strong><span lang="zh">本机 Agent</span><span lang="en">Local agent</span><small lang="zh">必填</small><small lang="en">Required</small></strong>
+            <span lang="zh">沿用现有订阅、权限、Skills 和 MCP。查看支持的 18 个引擎。</span>
+            <span lang="en">Keep your subscriptions, permissions, Skills and MCP servers. See all 18 engines.</span>
+          </summary>
+          <div class="support">
+            <p>Codex, Claude Code, Antigravity, OpenCode, Oh My Pi, Pi, Gemini CLI, GitHub Copilot CLI, Cursor Agent, Kimi Code, Qwen Code, <span lang="zh">腾讯</span><span lang="en">Tencent</span> CodeBuddy, TRAE CLI, Qoder, MiniMax Code, Kiro CLI, Goose, Cline.</p>
+            <p lang="zh">你也可以添加兼容 ACP v1 的本机引擎。文字和语音共用你选好的工具、模型和工作目录。</p>
+            <p lang="en">You can also add an ACP v1 engine. Voice and text share the same tools, model and working directory.</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <strong><span lang="zh">节奏 · Jev</span><span lang="en">Pacing · Jev</span><small lang="zh">强烈推荐</small><small lang="en">Highly recommended</small></strong>
+            <span lang="zh">分清你是在改口，还是另派一件事。等你说完，再开口汇报。</span>
+            <span lang="en">Help Jarvis tell a change of plan from a new request and wait for a pause to report back.</span>
+          </summary>
+          <div class="support">
+            <p lang="zh">在「节奏」里选 TypeSafe 的 Jev 或 OpenRouter System One。也可以先开始通话，稍后再配。</p>
+            <p lang="en">In Pacing, choose Jev from TypeSafe or use OpenRouter System One. You can start calling and set this up later.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="source">
+      <div class="wrap section split source">
+        <div class="talk">
+          <div class="eyebrow"><svg aria-hidden="true"><use href="#github"/></svg><span lang="zh">原生与开源</span><span lang="en">Open source</span></div>
+          <h2 lang="zh">为 macOS Tahoe 编写。</h2>
+          <h2 lang="en">Native to macOS Tahoe.</h2>
+          <p lang="zh">菜单栏下的 Liquid Glass 窗口用 AppKit 编写，WebGPU 跟着通话绘制声场。更新在后台准备好，等通话和任务结束，空闲时再安装。</p>
+          <p lang="en">AppKit draws the Liquid Glass panel. WebGPU animates the sound field as you speak. Updates download in the background and wait for an idle moment after calls and tasks finish.</p>
+          <p lang="zh">配置和默认工作目录都在 <code>~/.jarvis/</code>。</p>
+          <p lang="en">Settings and the default workspace live in <code>~/.jarvis/</code>.</p>
+          <a class="license" href="https://github.com/gtoxlili/jarvis/blob/main/LICENSE">MIT + NO CLAUDE License (MITNC-1.0) <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div class="build">
+        <div class="code-head">
+          <span lang="zh">从源码构建</span><span lang="en">Build from source</span>
+          <button id="copy"><svg aria-hidden="true"><use href="#copy-icon"/></svg><span lang="zh">复制</span><span lang="en">Copy</span></button>
+        </div>
+        <pre><code>git clone https://github.com/gtoxlili/jarvis.git
+cd jarvis
+npm ci
+npm run app
+open .build/Jarvis.app</code></pre>
+        <div class="prerequisites">Node.js 22+ <i>·</i> Xcode Command Line Tools <i>·</i> arm64</div>
+      </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#owl"/></svg>Jarvis</a>
+      <a href="https://github.com/gtoxlili/jarvis">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="https://github.com/gtoxlili/jarvis/releases/latest"><span lang="zh">下载 DMG</span><span lang="en">Download DMG</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="zoom" aria-label="产品截图" data-en="Product screenshot">
+    <div class="viewer">
+      <img alt="">
+      <button aria-label="关闭" data-en="Close"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>

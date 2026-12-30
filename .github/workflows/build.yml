@@ -1,0 +1,433 @@
+name: Build & Release Jarvis
+
+# Continuous integration and automated macOS Apple Silicon release pipeline.
+#
+# - Pull requests and feature branches run typecheck, TypeScript tests, native
+#   Swift tests, and an ad-hoc .app build without touching any signing secrets.
+# - Pushes to `main` that modify application paths trigger an automated patch
+#   release ONLY when repository variable `ENABLE_AUTO_RELEASE` is set to `true`.
+# - `workflow_dispatch` on `main` allows choosing `patch` or `minor` (and
+#   respects `ENABLE_AUTO_RELEASE == 'true'` or explicit `allow_release`).
+# - All signing & notarization credentials live strictly in the protected
+#   `release` GitHub Environment (restricted to `main`).
+#
+# Required secrets in Environment `release`:
+#   APPLE_CERTIFICATE              base64-encoded Developer ID Application .p12
+#   APPLE_CERTIFICATE_PASSWORD     password for the .p12
+#   APPLE_SIGNING_IDENTITY         "Developer ID Application: ... (TEAMID)"
+#   APPLE_ID                       Apple ID email for notarytool
+#   APPLE_PASSWORD                 App-Specific Password for notarytool
+#   APPLE_TEAM_ID                  10-character Apple Team ID
+#   UPDATER_SIGNING_PRIVATE_KEY    Ed25519 private key JSON/PKCS8 base64 (Jarvis-specific)
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump on main (unfinished releases reuse their version)"
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+  push:
+    branches: [main]
+    paths: &app_paths
+      - "src/**"
+      - "native/**"
+      - "art/**"
+      - "scripts/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/build.yml"
+  pull_request:
+    branches: [main]
+    paths: *app_paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jarvis-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Paths that represent shippable application changes (docs-only edits do not release).
+  APP_PATHS: src native art scripts package.json package-lock.json tsconfig.json
+
+jobs:
+  ci:
+    name: Verify & Test (macOS)
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run check
+
+      - name: Run TypeScript tests
+        run: npm test
+
+      - name: Run native Swift tests
+        run: npm run test:native
+
+      - name: Build ad-hoc Jarvis.app
+        run: npm run app
+
+      - name: Verify ad-hoc bundle integrity
+        run: |
+          set -euo pipefail
+          test -x .build/Jarvis.app/Contents/MacOS/Jarvis
+          test -s .build/Jarvis.app/Contents/Resources/Web/index.js
+          codesign --verify --deep --strict .build/Jarvis.app
+
+  version:
+    name: Decide Release Version
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+      version: ${{ steps.decide.outputs.version }}
+      build: ${{ steps.decide.outputs.build }}
+      sha: ${{ steps.decide.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute version & bump
+        id: decide
+        shell: bash
+        env:
+          RELEASE_BUMP: ${{ inputs.bump || 'patch' }}
+          ENABLE_AUTO_RELEASE: ${{ vars.ENABLE_AUTO_RELEASE }}
+        run: |
+          set -euo pipefail
+          current=$(node -p "require('./package.json').version")
+          build=$(python3 -c "import plistlib; print(plistlib.load(open('native/Info.plist','rb'))['CFBundleVersion'])")
+          [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::invalid version $current"; exit 1; }
+          [[ "$build" =~ ^[0-9]+$ ]] || { echo "::error::invalid build $build"; exit 1; }
+
+          echo "sha=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "version=${current}" >> "$GITHUB_OUTPUT"
+          echo "build=${build}" >> "$GITHUB_OUTPUT"
+
+          if [[ "$GITHUB_REF" != "refs/heads/main" || ( "$GITHUB_EVENT_NAME" != "push" && "$GITHUB_EVENT_NAME" != "workflow_dispatch" ) ]]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$ENABLE_AUTO_RELEASE" != "true" ]]; then
+            echo "::notice::ENABLE_AUTO_RELEASE is not set to 'true'; skipping formal release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          bump=patch
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            case "$RELEASE_BUMP" in
+              patch|minor) bump="$RELEASE_BUMP" ;;
+              *) echo "::error::unsupported bump $RELEASE_BUMP"; exit 1 ;;
+            esac
+          fi
+
+          if git rev-parse -q --verify "refs/tags/v${current}" >/dev/null; then
+            # shellcheck disable=SC2086
+            subjects=$(git log "v${current}..HEAD" --format=%s -- $APP_PATHS)
+            if [[ "$GITHUB_EVENT_NAME" == "push" && -z "$subjects" ]]; then
+              echo "::notice::no application changes since v${current}; skipping release."
+              echo "release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            IFS=. read -r major minor patch <<< "$current"
+            if [[ "$bump" == "minor" ]]; then
+              minor=$((minor + 1)); patch=0
+            else
+              patch=$((patch + 1))
+            fi
+            next="${major}.${minor}.${patch}"
+            next_build=$((build + 1))
+          else
+            # Previous release attempt failed before tagging — safely reuse version & build.
+            next="$current"
+            next_build="$build"
+          fi
+
+          if [[ "$next" != "$current" ]]; then
+            node - "$next" <<'JS'
+          const fs = require('fs')
+          const next = process.argv[2]
+          for (const file of ['package.json', 'package-lock.json']) {
+            const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+            data.version = next
+            if (data.packages && data.packages['']) data.packages[''].version = next
+            fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n')
+          }
+          JS
+            python3 - "$next" "$next_build" <<'PY'
+          import plistlib, sys
+          ver, bld = sys.argv[1], sys.argv[2]
+          p = 'native/Info.plist'
+          with open(p, 'rb') as f:
+            data = plistlib.load(f)
+          data['CFBundleShortVersionString'] = ver
+          data['CFBundleVersion'] = bld
+          with open(p, 'wb') as f:
+            plistlib.dump(data, f, sort_keys=False)
+          PY
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -qam "chore: release v${next} (build ${next_build})"
+            git push origin HEAD:main
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+          echo "version=${next}" >> "$GITHUB_OUTPUT"
+          echo "build=${next_build}" >> "$GITHUB_OUTPUT"
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+  release-macos:
+    name: Build, Sign & Notarize (arm64)
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    environment: release
+    timeout-minutes: 50
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+
+      - name: Verify release version match
+        shell: bash
+        run: |
+          set -euo pipefail
+          want="${{ needs.version.outputs.version }}"
+          pkg=$(node -p "require('./package.json').version")
+          plist=$(plutil -extract CFBundleShortVersionString raw native/Info.plist)
+          [[ "$pkg" == "$want" && "$plist" == "$want" ]] || {
+            echo "::error::version mismatch: want=$want pkg=$pkg plist=$plist"
+            exit 1
+          }
+
+      - name: Validate release secrets
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          UPDATER_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATER_SIGNING_PRIVATE_KEY }}
+        run: |
+          missing=0
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID UPDATER_SIGNING_PRIVATE_KEY; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::missing required secret in 'release' environment: ${name}"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # trustd needs Apple's Developer ID G2 intermediate CA in the login keychain
+      # to chain temporary keychain signatures up to Apple's Root CA.
+      - name: Install Apple Developer ID G2 intermediate certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cert="$RUNNER_TEMP/DeveloperIDG2CA.cer"
+          curl -fsSL --retry 3 -o "$cert" https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          security verify-cert -c "$cert" -p basic
+          keychain="$HOME/Library/Keychains/login.keychain-db"
+          security add-certificates -k "$keychain" "$cert" || true
+          security find-certificate -c "Developer ID Certification Authority" "$keychain" >/dev/null
+
+      - name: Install dmgbuild for styled DMG background
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/dmg-venv"
+          "$RUNNER_TEMP/dmg-venv/bin/pip" install -q 'dmgbuild==2.0.0'
+          echo "$RUNNER_TEMP/dmg-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Build, Sign, Notarize & Package
+        timeout-minutes: 40
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          UPDATER_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATER_SIGNING_PRIVATE_KEY }}
+          JARVIS_RELEASE_OUT: ${{ runner.temp }}/release-artifacts
+        run: |
+          set -euo pipefail
+          kc="$RUNNER_TEMP/jarvis-signing.keychain-db"
+          kc_pass=$(openssl rand -hex 24)
+          p12="$RUNNER_TEMP/dev-id.p12"
+          trap 'rm -f "$p12"; security delete-keychain "$kc" >/dev/null 2>&1 || true' EXIT
+
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$p12"
+          security create-keychain -p "$kc_pass" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$kc_pass" "$kc"
+          security add-certificates -k "$kc" "$RUNNER_TEMP/DeveloperIDG2CA.cer" || true
+          security import "$p12" -k "$kc" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_pass" "$kc"
+          security list-keychains -d user -s "$kc" "$HOME/Library/Keychains/login.keychain-db"
+
+          bash scripts/release.sh
+
+      - name: Upload verified release artifacts
+        timeout-minutes: 5
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-macos-arm64
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/release-artifacts/*.dmg
+            ${{ runner.temp }}/release-artifacts/*.app.tar.gz
+            ${{ runner.temp }}/release-artifacts/*.app.tar.gz.sig
+            ${{ runner.temp }}/release-artifacts/*.app.tar.gz.sha256
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [version, release-macos]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      BUILD: ${{ needs.version.outputs.build }}
+      SHA: ${{ needs.version.outputs.sha }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Download verified artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: jarvis-macos-arm64
+          path: built
+
+      - name: Assemble latest.json and release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          dmg=$(find built -type f -name '*.dmg')
+          tarball=$(find built -type f -name '*.app.tar.gz')
+          sig=$(find built -type f -name '*.app.tar.gz.sig')
+          sha=$(find built -type f -name '*.app.tar.gz.sha256')
+          for f in "$dmg" "$tarball" "$sig" "$sha"; do
+            [[ -f "$f" ]] || { echo "::error::missing expected release artifact"; find built -type f; exit 1; }
+          done
+
+          dmg_name="Jarvis-${VERSION}-arm64.dmg"
+          tar_name="Jarvis-${VERSION}-arm64.app.tar.gz"
+          mkdir -p release
+          cp "$dmg" "release/$dmg_name"
+          cp "$tarball" "release/$tar_name"
+
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "${SHA}^" 2>/dev/null || true)
+          # shellcheck disable=SC2086
+          changes=$(git log "${previous:+${previous}..}${SHA}" --no-merges --invert-grep \
+            --grep='^chore: release v' --format='- %s' -- $APP_PATHS)
+
+          base="https://github.com/${GH_REPO}/releases/download/v${VERSION}"
+          jq -n \
+            --arg version "$VERSION" \
+            --argjson build "$BUILD" \
+            --arg notes "$changes" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg url "$base/$tar_name" \
+            --rawfile signature "$sig" \
+            --rawfile sha256 "$sha" \
+            '{
+              version: $version,
+              build: $build,
+              notes: $notes,
+              pub_date: $date,
+              platforms: {
+                "macos-aarch64": {
+                  url: $url,
+                  signature: ($signature | rtrimstr("\n")),
+                  sha256: ($sha256 | rtrimstr("\n"))
+                }
+              }
+            }' > release/latest.json
+          cat release/latest.json
+
+          {
+            if [[ -n "$changes" ]]; then
+              printf '## 更新内容\n\n%s\n\n' "$changes"
+            fi
+            cat <<EOF
+          ## 安装
+
+          下载 \`${dmg_name}\`，打开后将 **Jarvis.app** 拖入「应用程序」文件夹。
+
+          - 系统要求：macOS 26 及以上，Apple Silicon (arm64)
+          - 已使用 Developer ID 签名并通过 Apple 公证
+          - 已安装的 Jarvis 会自动通过 \`latest.json\` 与 \`${tar_name}\` 在空闲时完成签名验证并安全升级，无需手动重新下载 DMG
+
+          ### SHA-256
+
+          - \`${dmg_name}\`: \`$(sha256sum "release/$dmg_name" | cut -d' ' -f1)\`
+          - \`${tar_name}\`: \`$(sha256sum "release/$tar_name" | cut -d' ' -f1)\`
+          EOF
+          } > notes.md
+          cat notes.md
+
+      - name: Publish Release & Tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(gh release view "v${VERSION}" --json isDraft --jq .isDraft 2>/dev/null || true)" == "true" ]]; then
+            gh release delete "v${VERSION}" --yes
+          fi
+          gh release create "v${VERSION}" release/* \
+            --target "$SHA" --title "Jarvis ${VERSION}" --notes-file notes.md --latest
+          [[ $(gh release view "v${VERSION}" --json assets --jq '.assets | length') -eq 3 ]]
+          echo "Published https://github.com/${GH_REPO}/releases/tag/v${VERSION}"

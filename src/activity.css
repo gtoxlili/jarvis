@@ -1,0 +1,434 @@
+.activityTrail,
+.agentQuestion,
+.agentWorkspace {
+  --thread: #a5ddd9;
+  width: 100%;
+  min-width: 0;
+  color: var(--soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.activityHead,
+.activityLine,
+.requestHead,
+.requestActions,
+.agentFolder {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+  width: 100%;
+}
+.activityHead {
+  min-height: 29px;
+  padding: 0 5px 0 0;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.activityHead > svg,
+.activityLine > svg {
+  flex: none;
+  transition: transform 0.22s var(--spring);
+}
+.activityTrail [aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.activityHead time,
+.activityLine time,
+.activityTrail small {
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.activityHead small.amber {
+  color: var(--amber);
+}
+.threadStar,
+.activityLine i {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: 0 0 22px;
+  height: 22px;
+  color: var(--thread);
+}
+.threadStar::before {
+  content: '';
+  position: absolute;
+  inset: 2px -1px;
+  border-radius: 50%;
+  border: 1px solid #a5ddd94a;
+  transform: rotate(-35deg) scaleY(0.66);
+}
+.activityTrail[data-live='true'] .threadStar::before {
+  animation: orbitAgent 2s linear infinite;
+  border-color: #d2fffe95 transparent #a5ddd980;
+}
+.threadPath {
+  position: relative;
+  flex: 1;
+  height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+.threadPath::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a4ddec66 25% 75%, transparent);
+}
+.threadPath i {
+  background: currentColor;
+  color: var(--thread);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+}
+.activityTrail [data-state='working'] {
+  --thread: #d2f9ff;
+}
+.threadPath i[data-state='working'] {
+  box-shadow: 0 0 6px 2px currentColor;
+  animation: inhale 0.76s ease-in-out infinite alternate;
+}
+.activityTrail
+  :is(
+    [data-state='failed'],
+    [data-state='denied'],
+    [data-state='unknown'],
+    .permission:not([data-state='allowed'])
+  ) {
+  --thread: var(--amber);
+}
+.activitySteps {
+  position: relative;
+  padding: 2px 0 5px;
+}
+.activitySteps::before {
+  content: '';
+  position: absolute;
+  left: 10.5px;
+  inset-block: -5px 18px;
+  width: 1px;
+  background: linear-gradient(#9bc6db1a, #9bc6db50 8px, #9bc6db50 calc(100% - 8px), #9bc6db1a);
+  pointer-events: none;
+}
+.faintSteps {
+  color: var(--dim);
+  font-size: 11px;
+  padding: 3px 0 3px 29px;
+}
+.activityLine {
+  padding: 2px 5px 2px 0;
+  border-radius: 9px;
+  min-height: 29px;
+}
+.activityLine > span,
+.agentFolder > span {
+  flex: 1;
+  min-width: 0;
+}
+.activityLine > span,
+.agentFolder > span > * {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.agentFolder > span {
+  display: flex;
+}
+.agentFolder > span > span {
+  color: var(--soft);
+}
+.agentFolder b {
+  flex: none;
+  max-width: 76%;
+  font-weight: 530;
+}
+.activityLine i {
+  background: radial-gradient(ellipse, #162e43bd, transparent 68%);
+}
+.activityItem[data-state='working'] .activityLine i {
+  filter: drop-shadow(0 0 4px #c5f6ffba);
+  animation: inhale 0.78s ease-in-out infinite alternate;
+}
+.activityItem:is(.comment, .plan) .activityLine span {
+  white-space: normal;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.activityLine:hover,
+.activityHead:hover,
+.faintSteps:hover,
+.agentFolder:hover {
+  color: var(--ink);
+}
+.activityLine:is(:hover, [aria-expanded='true']) {
+  background: var(--wash);
+}
+.activityItem:not([data-state='done']) .activityLine small {
+  color: var(--thread);
+}
+.activityBody {
+  margin: 2px 0 7px 27px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  line-height: 1.55;
+}
+.activityBody button {
+  color: var(--mint);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.activityBody small,
+.activeNote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.activitySteps .activeNote {
+  display: block;
+  padding: 2px 12px 3px 29px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activityBody pre,
+.agentQuestion pre,
+.answerCode pre {
+  margin: 0;
+  background: #05152466;
+  border-radius: 9px;
+  padding: 8px 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  font:
+    11.5px/1.57 ui-monospace,
+    monospace;
+  user-select: text;
+  cursor: text;
+}
+.activityBody pre {
+  max-height: 210px;
+  overflow: auto;
+}
+.agentQuestion {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: min(57vh, 355px);
+  border-radius: 18px;
+  padding: 10px 11px;
+  gap: 8px;
+  background: linear-gradient(133deg, #42321fd1, #102635dd 62%);
+  border: 1px solid #ffcc8559;
+  box-shadow: var(--rim);
+}
+.requestHead {
+  color: var(--amber);
+  font-size: 13px;
+}
+.requestHead b {
+  min-width: 0;
+  font-weight: 530;
+  overflow-wrap: anywhere;
+  max-height: 3.5em;
+  overflow: auto;
+}
+.requestHead svg,
+.requestHead small {
+  flex: none;
+}
+.requestHead small {
+  margin-left: auto;
+}
+.requestBody {
+  min-height: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.requestBody pre {
+  color: var(--ink);
+}
+.requestBody fieldset {
+  border: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+.requestBody fieldset:first-child {
+  margin-top: 0;
+}
+.requestBody legend {
+  padding: 0 0 4px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.requestOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px;
+  cursor: pointer;
+}
+.requestOption input {
+  flex: none;
+  accent-color: var(--mint);
+  margin: 2px 0 0;
+}
+.requestOption small {
+  display: block;
+}
+.requestBody :is(input:not([type='checkbox'], [type='radio']), select) {
+  width: 100%;
+  background: #07162273;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  color: var(--ink);
+}
+.requestActions {
+  flex: none;
+  justify-content: flex-end;
+}
+.requestActions .glyph {
+  margin-right: auto;
+}
+.requestActions .primary {
+  min-height: 30px;
+  font-size: 12px;
+}
+.agentWorkspace {
+  padding: 8px 10px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+}
+.agentWorkspace .between {
+  gap: 5px;
+}
+.agentWorkspace .between button,
+.agentLink {
+  color: var(--mint);
+}
+.agentWorkspace .between button:first-of-type {
+  margin-left: auto;
+}
+.agentFolder {
+  padding: 2px 0;
+  color: var(--ink);
+}
+.folderShortcut {
+  color: var(--dim);
+  flex: none;
+}
+.agentLink {
+  display: inline;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.agentLink:hover,
+.agentWorkspace .between button:hover {
+  text-decoration: underline;
+}
+.answerText {
+  width: 100%;
+  white-space: normal;
+}
+.answerText :is(p, ul, ol, blockquote, h4, hr, .answerCode, .answerTable) {
+  margin: 0 0 0.68em;
+}
+.answerText :last-child {
+  margin-bottom: 0;
+}
+.answerText :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.answerText li + li {
+  margin-top: 0.25em;
+}
+.answerText :is(h4, strong) {
+  font-size: inherit;
+  font-weight: 620;
+  color: white;
+}
+.answerText blockquote {
+  padding-left: 10px;
+  border-left: 2px solid var(--mint);
+  color: var(--soft);
+}
+.answerText hr {
+  border: none;
+  border-top: 1px solid var(--line);
+}
+.answerText code {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  background: #c0ecff16;
+  padding: 2px 4px;
+  border-radius: 5px;
+}
+.answerCode,
+.answerTable {
+  max-width: 100%;
+  overflow: auto;
+}
+.answerCode {
+  border-radius: 11px;
+  background: #081a3040;
+}
+.answerCode button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 11px;
+  padding: 6px 10px;
+  margin-left: auto;
+}
+.answerCode pre {
+  font-size: 12px;
+  white-space: pre;
+  overflow: auto;
+}
+.answerTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.answerTable :is(th, td) {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  min-width: 5.5em;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.answerTable th {
+  color: var(--mint);
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .activityTrail *,
+  .activityTrail .threadStar::before {
+    animation: none !important;
+  }
+}

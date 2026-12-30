@@ -1,0 +1,22 @@
+Jarvis for macOS
+
+演示与产品图中的徒步摄影 / Trail photography in the demo and product shots
+Unsplash
+https://images.unsplash.com/photo-1441974231531-c6227db76b6e
+https://images.unsplash.com/photo-1447752875215-b2761acb3c5d
+https://images.unsplash.com/photo-1469474968028-56623f02e42e
+https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05
+https://images.unsplash.com/photo-1470252649378-9c29740c9fa8
+https://images.unsplash.com/photo-1470770841072-f978cf4d019e
+https://images.unsplash.com/photo-1472396961693-142e6e269027
+https://images.unsplash.com/photo-1501785888041-af3ef285b470
+https://images.unsplash.com/photo-1510312305653-8ed496efae75
+https://images.unsplash.com/photo-1518837695005-2083093ee35b
+
+普通话演示配音 / Synthesized Mandarin dialogue
+Kokoro v1.1 Chinese, sherpa-onnx
+https://github.com/k2-fsa/sherpa-onnx
+
+雪鸮与实时声场 / Snowy owl and sound field
+Jarvis.icon, MenuMark.swift, LineMarks.tsx, resonance.wgsl
+https://github.com/gtoxlili/jarvis

@@ -1,0 +1,65 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.072,0.161,0.275,1",
+          "srgb:0.049,0.056,0.135,1"
+        ],
+        "orientation": {
+          "start": { "x": 0.18, "y": 0 },
+          "stop": { "x": 0.72, "y": 1 }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.033,0.081,0.155,1",
+          "srgb:0.014,0.019,0.061,1"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Guide star",
+      "layers": [
+        { "name": "Prism", "image-name": "Prism.svg", "glass": true }
+      ],
+      "specular": true,
+      "shadow": { "kind": "neutral", "opacity": 0.12 },
+      "translucency": { "enabled": true, "value": 0.22 }
+    },
+    {
+      "name": "Orbit",
+      "layers": [
+        { "name": "Near arc", "image-name": "Orbit.png", "glass": false }
+      ],
+      "specular": false,
+      "shadow": { "kind": "neutral", "opacity": 0 },
+      "translucency": { "enabled": false, "value": 0 }
+    },
+    {
+      "name": "Snowy owl",
+      "layers": [
+        { "name": "Eyes", "image-name": "Gaze.png", "glass": false },
+        { "name": "Silver feathers", "image-name": "Plumage.png", "glass": false }
+      ],
+      "specular": false,
+      "shadow": { "kind": "neutral", "opacity": 0.16 },
+      "translucency": { "enabled": false, "value": 0 }
+    },
+    {
+      "name": "Instrument",
+      "layers": [
+        { "name": "Scale", "image-name": "Scale.png", "glass": false }
+      ],
+      "specular": false,
+      "shadow": { "kind": "neutral", "opacity": 0 },
+      "translucency": { "enabled": false, "value": 0 }
+    }
+  ],
+  "supported-platforms": { "squares": "shared" }
+}
