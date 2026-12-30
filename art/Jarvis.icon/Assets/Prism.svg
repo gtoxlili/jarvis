@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="opal" x1="0.15" y1="0.13" x2="0.77" y2="0.92">
-      <stop offset="0" stop-color="#a1e1ff"/>
-      <stop offset="0.33" stop-color="#ffffff"/>
-      <stop offset="0.6" stop-color="#d9f3ff"/>
-      <stop offset="1" stop-color="#a994fa"/>
-    </linearGradient>
-  </defs>
-  <path transform="translate(512 131) scale(.52) translate(-512 -512)" fill="url(#opal)" d="M508 389 Q512 372 516 389 C536 473 547 484 624 507 Q641 512 624 517 C547 540 536 551 516 635 Q512 652 508 635 C488 551 477 540 400 517 Q383 512 400 507 C477 484 488 473 508 389Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="opal" x1=".15" x2=".77" y1=".13" y2=".92"><stop offset="0" stop-color="#a1e1ff"/><stop offset=".33" stop-color="#fff"/><stop offset=".6" stop-color="#d9f3ff"/><stop offset="1" stop-color="#a994fa"/></linearGradient></defs><path fill="url(#opal)" d="M508 389 Q512 372 516 389 C536 473 547 484 624 507 Q641 512 624 517 C547 540 536 551 516 635 Q512 652 508 635 C488 551 477 540 400 517 Q383 512 400 507 C477 484 488 473 508 389Z" transform="translate(512 131) scale(.52) translate(-512 -512)"/></svg>
