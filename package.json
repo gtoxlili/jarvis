@@ -1,7 +1,7 @@
 {
   "name": "jarvis",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "LicenseRef-MITNA-1.0",
   "type": "module",
   "description": "A native macOS menu-bar personal voice and desktop assistant.",
